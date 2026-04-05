@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>БИГЛА 41 вх. В</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;max-width:480px;margin:0 auto;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;padding:16px 16px 12px;position:sticky;top:0;z-index:10}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.title{font-size:19px;font-weight:700;cursor:pointer;user-select:none}
+.cashier-badge{background:#e74c3c;padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600;display:none}
+.month-sel{display:flex;align-items:center;justify-content:center;gap:16px}
+.arr-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.arr-btn:disabled{opacity:0.3}
+.month-lbl{font-size:17px;font-weight:600;min-width:160px;text-align:center}
+.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid #e0e0e0;padding:0 4px}
+.tab{flex:none;padding:10px 12px;border:none;background:none;font-size:13px;color:#666;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.active{color:#1a237e;border-bottom-color:#1a237e;font-weight:600}
+.content{padding:12px;padding-bottom:60px}
+.stats-row{display:flex;gap:8px;margin-bottom:12px}
+.stat-box{flex:1;background:#fff;border-radius:10px;padding:10px 6px;text-align:center;border:1px solid #e0e0e0}
+.stat-num{font-size:18px;font-weight:700;color:#1a237e}
+.stat-lbl{font-size:10px;color:#888;margin-top:2px}
+.prog-wrap{height:6px;background:#e0e0e0;border-radius:3px;margin-bottom:12px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,#4caf50,#66bb6a);border-radius:3px;transition:width 0.4s}
+.apt-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:10px;border:1px solid #e0e0e0;transition:all 0.2s}
+.apt-row.paid{background:#e8f8e8;border-left:4px solid #4caf50}
+.apt-row.unpaid{background:#fff;border-left:4px solid #e0e0e0}
+.apt-l{display:flex;align-items:center;gap:10px}
+.apt-badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.apt-r{display:flex;align-items:center;gap:6px}
+.pay-btn{border:none;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.amt-in{width:56px;padding:6px;border:1px solid #ccc;border-radius:8px;font-size:13px;text-align:right}
+.exp-form{background:#fff;border-radius:12px;padding:14px;margin-bottom:16px;border:1px solid #e0e0e0}
+.exp-in{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:8px}
+.exp-row2{display:flex;gap:8px}
+.exp-row2 input{flex:1}
+.add-btn{width:100%;padding:12px;background:#1a237e;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.sub{font-size:16px;font-weight:700;color:#333;margin:0 0 12px}
+.empty{text-align:center;color:#999;padding:20px;font-size:14px}
+.exp-item{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 14px;border-radius:10px;margin-bottom:6px;border:1px solid #e0e0e0}
+.del-btn{background:none;border:none;font-size:18px;cursor:pointer;padding:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #e0e0e0}
+.s-card .lbl{font-size:12px;color:#666;margin-bottom:4px}
+.s-card .val{font-size:20px;font-weight:700}
+.debt-row{display:flex;align-items:center;gap:10px;background:#fff3e0;padding:10px 12px;border-radius:10px;margin-bottom:6px;border:1px solid #ffe0b2}
+.debt-line{font-size:13px;color:#e65100;margin-bottom:2px}
+.set-row{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-radius:10px;margin-bottom:6px;border:1px solid #e0e0e0}
+.sf{display:flex;align-items:center;gap:4px;flex:1}
+.si{width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:14px;text-align:right}
+.init-btn{width:100%;padding:14px;background:#ff9800;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px}
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:16px;padding:24px;width:85%;max-width:320px}
+.pin-input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:24px;text-align:center;letter-spacing:12px;margin-bottom:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:100;display:none}
+.saving-dot{position:fixed;top:8px;right:8px;font-size:16px;z-index:100;display:none}
+.hidden{display:none!important}
+.report-btn{width:100%;padding:12px;background:#5c6bc0;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px}
+.note{font-size:11px;color:#999;margin-top:6px;text-align:center}
+.loading-screen{display:flex;justify-content:center;align-items:center;height:100vh;color:#888}
+</style>
+</head>
+<body>
+
+<div id="loading" class="loading-screen">Зареждане...</div>
+<div id="app" class="hidden">
+
+<div class="header">
+  <div class="header-top">
+    <div class="title" id="titleBtn">🏠 БИГЛА 41 вх. В</div>
+    <div class="cashier-badge" id="cashierBadge">🔧 Касиер</div>
+  </div>
+  <div class="month-sel">
+    <button class="arr-btn" id="prevMonth">◀</button>
+    <span class="month-lbl" id="monthLabel"></span>
+    <button class="arr-btn" id="nextMonth">▶</button>
+  </div>
+</div>
+
+<div class="tabs" id="tabsBar"></div>
+<div class="content" id="mainContent"></div>
+
+<div class="overlay hidden" id="loginOverlay">
+  <div class="modal">
+    <h3 style="margin:0 0 16px;font-size:18px">🔐 Въведи PIN</h3>
+    <input type="password" maxlength="6" class="pin-input" id="pinInput">
+    <button class="add-btn" id="loginBtn">Вход</button>
+    <button class="add-btn" style="background:#999;margin-top:8px" id="cancelLogin">Отказ</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="saving-dot" id="savingDot">💾</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAVmL7-EP7BIcAO1VJDdJgZE1ZZqlEDw_g",
+  authDomain: "bigla41.firebaseapp.com",
+  databaseURL: "https://bigla41-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bigla41",
+  storageBucket: "bigla41.firebasestorage.app",
+  messagingSenderId: "595829368369",
+  appId: "1:595829368369:web:e4119b0f14054c1c00d710"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const dataRef = db.ref("bigla41");
+
+// ── Constants ──
+const APTS = [25,26,27,28,29,30,31,32,33,34,35,36];
+const MNS = ["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"];
+const CL_RATES = {25:3,26:7,27:3,28:10,29:3,30:8,31:3,32:3,33:5,34:6,35:6,36:3};
+const RP_RATES = {25:25.01,26:12.86,27:19.97,28:25.86,29:12.76,30:23.36,31:25.02,32:12.86,33:29.57,34:26.87,35:12.96,36:22.91};
+const REPAIR_INIT = 201;
+const PIN = "790202";
+
+// ── State ──
+let data = null;
+let mode = "resident";
+let tab = "cleaning";
+let month = new Date().getMonth();
+let tapCount = 0, tapTimer = null;
+
+function defRates() {
+  const r = {};
+  APTS.forEach(a => { r[a] = { cleaning: CL_RATES[a]||3, repair: RP_RATES[a]||5 }; });
+  return r;
+}
+function initData() { return { rates: defRates(), payments: {}, expenses: {} }; }
+function mk() { return "2026-" + String(month+1).padStart(2,"0"); }
+
+// ── Firebase sync ──
+function saveData() {
+  document.getElementById("savingDot").style.display = "block";
+  // Convert expenses array-like to object for Firebase
+  const toSave = JSON.parse(JSON.stringify(data));
+  dataRef.set(toSave).then(() => {
+    document.getElementById("savingDot").style.display = "none";
+  });
+}
+
+// Listen for real-time changes
+dataRef.on("value", (snap) => {
+  const val = snap.val();
+  if (val) {
+    if (!val.rates) val.rates = defRates();
+    if (!val.payments) val.payments = {};
+    if (!val.expenses) val.expenses = {};
+    APTS.forEach(a => { if (!val.rates[a]) val.rates[a] = { cleaning: CL_RATES[a]||3, repair: RP_RATES[a]||5 }; });
+    data = val;
+  } else {
+    data = initData();
+    saveData();
+  }
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  render();
+});
+
+// ── Helpers ──
+function gp(apt, type) {
+  const m = mk();
+  return data.payments?.[m]?.[apt]?.[type] || { paid: false, amount: null };
+}
+
+function togglePaid(apt, type) {
+  const m = mk();
+  if (!data.payments[m]) data.payments[m] = {};
+  if (!data.payments[m][apt]) data.payments[m][apt] = {};
+  const c = data.payments[m][apt][type] || { paid: false, amount: null };
+  c.paid = !c.paid;
+  if (c.paid && c.amount === null) c.amount = data.rates[apt]?.[type] || 0;
+  data.payments[m][apt][type] = c;
+  saveData();
+}
+
+function setAmt(apt, type, val) {
+  const m = mk();
+  if (!data.payments[m]) data.payments[m] = {};
+  if (!data.payments[m][apt]) data.payments[m][apt] = {};
+  const c = data.payments[m][apt][type] || { paid: false, amount: null };
+  c.amount = val === "" ? null : parseFloat(val) || 0;
+  data.payments[m][apt][type] = c;
+  saveData();
+}
+
+function setRate(apt, type, val) {
+  data.rates[apt][type] = val === "" ? 0 : parseFloat(val) || 0;
+  saveData();
+}
+
+function initMonth() {
+  const m = mk();
+  if (!data.payments[m]) data.payments[m] = {};
+  APTS.forEach(a => {
+    if (!data.payments[m][a]) data.payments[m][a] = {};
+    if (!data.payments[m][a].cleaning) data.payments[m][a].cleaning = { paid: false, amount: null };
+    if (!data.payments[m][a].repair) data.payments[m][a].repair = { paid: false, amount: null };
+  });
+  saveData();
+  showToast("Месецът е стартиран");
+}
+
+function getExpenses(m) {
+  const ex = data.expenses?.[m];
+  if (!ex) return [];
+  if (Array.isArray(ex)) return ex;
+  return Object.values(ex);
+}
+
+function addExpense(desc, amount, date) {
+  const m = mk();
+  if (!data.expenses[m]) data.expenses[m] = {};
+  const id = "e" + Date.now();
+  data.expenses[m][id] = { id, desc, amount: parseFloat(amount)||0, date };
+  saveData();
+  showToast("Разходът е добавен");
+}
+
+function deleteExpense(id) {
+  const m = mk();
+  if (data.expenses[m]) { delete data.expenses[m][id]; saveData(); showToast("Разходът е изтрит"); }
+}
+
+function mInc(m, type) {
+  const mp = data.payments?.[m] || {};
+  let s = 0;
+  APTS.forEach(a => { const p = mp[a]?.[type]; if (p?.paid) s += (p.amount ?? data.rates[a]?.[type] ?? 0); });
+  return s;
+}
+
+function mExpTotal(m) { return getExpenses(m).reduce((s, e) => s + (e.amount||0), 0); }
+
+function allInc(type) {
+  let s = 0;
+  Object.keys(data.payments||{}).forEach(k => { s += mInc(k, type); });
+  return s;
+}
+
+function allExp() {
+  let s = 0;
+  Object.keys(data.expenses||{}).forEach(k => { s += mExpTotal(k); });
+  return s;
+}
+
+function pc(type) { return APTS.filter(a => gp(a, type).paid).length; }
+function totalDue(type) { return APTS.reduce((s,a) => s + (data.rates[a]?.[type]||0), 0); }
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2500);
+}
+
+// ── Title tap (secret login) ──
+document.getElementById("titleBtn").addEventListener("click", () => {
+  tapCount++;
+  if (tapTimer) clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+  if (tapCount >= 5) {
+    tapCount = 0;
+    if (mode === "cashier") { mode = "resident"; tab = "cleaning"; showToast("Режим: Жител"); render(); }
+    else document.getElementById("loginOverlay").classList.remove("hidden");
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click", () => {
+  const pin = document.getElementById("pinInput").value;
+  if (pin === PIN) { mode = "cashier"; document.getElementById("loginOverlay").classList.add("hidden"); document.getElementById("pinInput").value = ""; showToast("Режим: Касиер ✅"); render(); }
+  else { document.getElementById("pinInput").value = ""; showToast("Грешен PIN ❌"); }
+});
+document.getElementById("cancelLogin").addEventListener("click", () => { document.getElementById("loginOverlay").classList.add("hidden"); document.getElementById("pinInput").value = ""; });
+document.getElementById("loginOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) { e.currentTarget.classList.add("hidden"); document.getElementById("pinInput").value = ""; }});
+
+// ── Month nav ──
+document.getElementById("prevMonth").addEventListener("click", () => { if (month > 0) { month--; render(); } });
+document.getElementById("nextMonth").addEventListener("click", () => { if (month < 11) { month++; render(); } });
+
+// ── Report ──
+function generateReport() {
+  const m = mk();
+  let t = `🏠 БИГЛА 41 вх. В\n📅 ${MNS[month]} 2026\n${"─".repeat(28)}\n`;
+  t += `\n🧹 РЕЖИЙНИ\n`;
+  APTS.forEach(a => {
+    const p = gp(a,"cleaning"), r = data.rates[a]?.cleaning??0;
+    t += `  Ап.${a}: ${p.paid?`✅ ${(p.amount??r).toFixed(2)} €`:`❌ дължи ${r.toFixed(2)} €`}\n`;
+  });
+  t += `  Събрано: ${mInc(m,"cleaning").toFixed(2)} € / ${totalDue("cleaning").toFixed(2)} €\n`;
+  t += `\n🔨 РЕМОНТ\n`;
+  APTS.forEach(a => {
+    const p = gp(a,"repair"), r = data.rates[a]?.repair??0;
+    t += `  Ап.${a}: ${p.paid?`✅ ${(p.amount??r).toFixed(2)} €`:`❌ дължи ${r.toFixed(2)} €`}\n`;
+  });
+  t += `  Събрано: ${mInc(m,"repair").toFixed(2)} € / ${totalDue("repair").toFixed(2)} €\n`;
+  const exps = getExpenses(m);
+  if (exps.length) {
+    t += `\n💸 РАЗХОДИ\n`;
+    exps.forEach(e => { t += `  • ${e.desc}: -${e.amount.toFixed(2)} € (${e.date})\n`; });
+  }
+  const ic = mInc(m,"cleaning"), ir = mInc(m,"repair"), me = mExpTotal(m);
+  t += `\n📊 ОБОБЩЕНИЕ\n  Режийни: ${ic.toFixed(2)} €\n  Ремонт: ${ir.toFixed(2)} €\n`;
+  if (me > 0) t += `  Разходи: -${me.toFixed(2)} €\n`;
+  t += `  Салдо режийни: ${(ic-me).toFixed(2)} €\n`;
+  t += `\n  Фонд ремонт (общо): ${(allInc("repair")+REPAIR_INIT).toFixed(2)} €\n  * вкл. начално салдо ${REPAIR_INIT.toFixed(2)} €`;
+  return t;
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(generateReport()).then(() => showToast("📋 Справката е копирана!")).catch(() => {
+    const ta = document.createElement("textarea"); ta.value = generateReport(); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); showToast("📋 Справката е копирана!");
+  });
+}
+
+// ── Render ──
+function render() {
+  if (!data) return;
+  const m = mk();
+  const isCashier = mode === "cashier";
+
+  document.getElementById("cashierBadge").style.display = isCashier ? "block" : "none";
+  document.getElementById("monthLabel").textContent = MNS[month] + " 2026";
+  document.getElementById("prevMonth").disabled = month === 0;
+  document.getElementById("prevMonth").style.opacity = month === 0 ? "0.3" : "1";
+  document.getElementById("nextMonth").disabled = month === 11;
+  document.getElementById("nextMonth").style.opacity = month === 11 ? "0.3" : "1";
+
+  // Tabs
+  const tabs = [["cleaning","🧹 Режийни"],["repair","🔨 Ремонт"],["expenses","💸 Разходи"],["summary","📊 Обобщение"]];
+  if (isCashier) tabs.push(["settings","⚙ Настройки"]);
+  let tabsH = "";
+  tabs.forEach(([k,l]) => { tabsH += `<button class="tab ${tab===k?"active":""}" onclick="tab='${k}';render()">${l}</button>`; });
+  document.getElementById("tabsBar").innerHTML = tabsH;
+
+  const hasMonth = !!data.payments?.[m];
+  let h = "";
+
+  // ── Cleaning / Repair tab ──
+  if (tab === "cleaning" || tab === "repair") {
+    const cnt = pc(tab), inc = mInc(m, tab), due = totalDue(tab);
+    if (isCashier && !hasMonth) h += `<button class="init-btn" onclick="initMonth()">📋 Стартирай ${MNS[month]}</button>`;
+    h += `<div class="stats-row">
+      <div class="stat-box"><div class="stat-num">${cnt}/12</div><div class="stat-lbl">платили</div></div>
+      <div class="stat-box"><div class="stat-num">${inc.toFixed(2)} €</div><div class="stat-lbl">събрано</div></div>
+      <div class="stat-box"><div class="stat-num">${due.toFixed(2)} €</div><div class="stat-lbl">общо дължимо</div></div>
+    </div>`;
+    h += `<div class="prog-wrap"><div class="prog-bar" style="width:${(cnt/12)*100}%"></div></div>`;
+
+    APTS.forEach(a => {
+      const p = gp(a, tab), rate = data.rates[a]?.[tab]??0;
+      h += `<div class="apt-row ${p.paid?"paid":"unpaid"}"><div class="apt-l">
+        <div class="apt-badge" style="background:${p.paid?"#4caf50":"#bdbdbd"}">${a}</div>
+        <div><div style="font-size:14px;font-weight:600;color:${p.paid?"#2e7d32":"#555"}">${p.paid?"✅ Платил":"⏳ Очаква се"}</div>
+        <div style="font-size:12px;color:#999">Такса: ${rate.toFixed(2)} €</div></div></div><div class="apt-r">`;
+      if (isCashier) {
+        h += `<button class="pay-btn" style="background:${p.paid?"#ef5350":"#4caf50"}" onclick="togglePaid(${a},'${tab}')">${p.paid?"Отмени":"Плати"}</button>`;
+        h += `<input type="number" class="amt-in" placeholder="€" value="${p.amount!==null?p.amount:""}" onchange="setAmt(${a},'${tab}',this.value)">`;
+      } else if (p.paid) {
+        h += `<span style="font-size:15px;font-weight:700;color:#2e7d32">${(p.amount??rate).toFixed(2)} €</span>`;
+      }
+      h += `</div></div>`;
+    });
+    if (isCashier && hasMonth) h += `<button class="report-btn" onclick="copyReport()">📋 Копирай справка за Viber/WhatsApp</button>`;
+  }
+
+  // ── Expenses tab ──
+  else if (tab === "expenses") {
+    const ic = mInc(m,"cleaning"), me = mExpTotal(m);
+    h += `<div class="stats-row">
+      <div class="stat-box"><div class="stat-num" style="color:#2e7d32">${ic.toFixed(2)} €</div><div class="stat-lbl">приход режийни</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#c62828">${me.toFixed(2)} €</div><div class="stat-lbl">разходи</div></div>
+      <div class="stat-box" style="border:2px solid ${(ic-me)>=0?"#4caf50":"#e74c3c"}"><div class="stat-num" style="color:${(ic-me)>=0?"#2e7d32":"#c62828"}">${(ic-me).toFixed(2)} €</div><div class="stat-lbl">салдо</div></div>
+    </div>`;
+    if (isCashier) {
+      h += `<div class="exp-form">
+        <input class="exp-in" placeholder="Описание на разхода" id="expDesc">
+        <div class="exp-row2"><input type="number" class="exp-in" placeholder="Сума (€)" id="expAmt"><input type="date" class="exp-in" id="expDate" value="${new Date().toISOString().slice(0,10)}"></div>
+        <button class="add-btn" onclick="addExpense(document.getElementById('expDesc').value,document.getElementById('expAmt').value,document.getElementById('expDate').value);render()">➕ Добави разход</button>
+      </div>`;
+    }
+    h += `<h3 class="sub">Разходи — ${MNS[month]} 2026</h3>`;
+    const exps = getExpenses(m);
+    if (!exps.length) h += `<p class="empty">Няма разходи за този месец.</p>`;
+    exps.forEach(e => {
+      h += `<div class="exp-item"><div><div style="font-size:14px;font-weight:600">${e.desc}</div><div style="font-size:11px;color:#999">${e.date}</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700;color:#c62828">-${e.amount.toFixed(2)} €</span>`;
+      if (isCashier) h += `<button class="del-btn" onclick="deleteExpense('${e.id}');render()">🗑</button>`;
+      h += `</div></div>`;
+    });
+  }
+
+  // ── Summary tab ──
+  else if (tab === "summary") {
+    const ic = mInc(m,"cleaning"), ir = mInc(m,"repair"), me = mExpTotal(m);
+    h += `<h3 class="sub">📊 ${MNS[month]} 2026</h3><div class="grid2">`;
+    h += sc("Приход режийни",ic,"#2e7d32")+sc("Приход ремонт",ir,"#1565c0")+sc("Разходи (от режийни)",me,"#c62828")+sc("Салдо режийни",ic-me,(ic-me)>=0?"#2e7d32":"#c62828");
+    h += `</div>`;
+
+    const aic = allInc("cleaning"), air = allInc("repair"), ae = allExp();
+    h += `<h3 class="sub" style="margin-top:20px">📈 Общо (всички месеци)</h3><div class="grid2">`;
+    h += sc("Общо режийни",aic,"#2e7d32")+sc("Общо ремонт",air+REPAIR_INIT,"#1565c0")+sc("Общо разходи",ae,"#c62828")+sc("Салдо режийни",aic-ae,(aic-ae)>=0?"#2e7d32":"#c62828");
+    h += `</div><p class="note">* Ремонт включва начално салдо от ${REPAIR_INIT.toFixed(2)} €</p>`;
+
+    h += `<h3 class="sub" style="margin-top:20px">⚠️ Неплатени задължения</h3>`;
+    let hasDebt = false;
+    APTS.forEach(a => {
+      const uC=[],uR=[];
+      Object.keys(data.payments||{}).sort().forEach(k => {
+        const p = data.payments[k]?.[a];
+        if (p?.cleaning && !p.cleaning.paid) uC.push(k);
+        if (p?.repair && !p.repair.paid) uR.push(k);
+      });
+      if (!uC.length && !uR.length) return;
+      hasDebt = true;
+      const dC = uC.reduce((s,k)=>s+(data.payments[k]?.[a]?.cleaning?.amount??data.rates[a]?.cleaning??0),0);
+      const dR = uR.reduce((s,k)=>s+(data.payments[k]?.[a]?.repair?.amount??data.rates[a]?.repair??0),0);
+      h += `<div class="debt-row"><div class="apt-badge" style="background:#ff9800">${a}</div><div style="flex:1">`;
+      if (uC.length) h += `<div class="debt-line">🧹 Режийни: ${dC.toFixed(2)} € (${uC.length} мес.)</div>`;
+      if (uR.length) h += `<div class="debt-line">🔨 Ремонт: ${dR.toFixed(2)} € (${uR.length} мес.)</div>`;
+      h += `</div></div>`;
+    });
+    if (!hasDebt) h += `<p class="empty">Всички са платили — браво! 🎉</p>`;
+    if (isCashier) h += `<button class="report-btn" onclick="copyReport()">📋 Копирай справка за Viber/WhatsApp</button>`;
+  }
+
+  // ── Settings tab ──
+  else if (tab === "settings" && isCashier) {
+    h += `<h3 class="sub">⚙ Месечни такси (€)</h3><p style="font-size:12px;color:#888;margin-bottom:12px">Тези суми се попълват автоматично при отбелязване на плащане.</p>`;
+    APTS.forEach(a => {
+      h += `<div class="set-row"><div class="apt-badge" style="background:#3498db">${a}</div><div style="flex:1;display:flex;gap:8px">
+        <div class="sf"><span style="font-size:14px">🧹</span><input type="number" class="si" value="${data.rates[a]?.cleaning??0}" onchange="setRate(${a},'cleaning',this.value)"><span style="font-size:11px;color:#999">€</span></div>
+        <div class="sf"><span style="font-size:14px">🔨</span><input type="number" class="si" value="${data.rates[a]?.repair??0}" onchange="setRate(${a},'repair',this.value)"><span style="font-size:11px;color:#999">€</span></div>
+      </div></div>`;
+    });
+    h += `<h3 class="sub" style="margin-top:24px;color:#c62828">🗑 Изчисти данни</h3>`;
+    h += `<button class="add-btn" style="background:#e74c3c" onclick="if(confirm('Сигурна ли си? Всички данни ще бъдат изтрити!')){data=initData();saveData();showToast('Данните са изтрити');}">Изтрий всички данни</button>`;
+  }
+
+  document.getElementById("mainContent").innerHTML = h;
+}
+
+function sc(l,v,c) {
+  return `<div class="s-card"><div class="lbl">${l}</div><div class="val" style="color:${c}">${v.toFixed(2)} €</div></div>`;
+}
+
+</script>
+</body>
+</html>
